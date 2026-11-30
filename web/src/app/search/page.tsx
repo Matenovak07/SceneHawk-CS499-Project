@@ -20,9 +20,10 @@ export const metadata = { title: "Search" };
 const RESULTS = 10;
 
 // Each of these reads cleanly into feelings, story words and genres, and asks
-// for a feeling with plenty of training examples (amused 512, moved 135,
-// thoughtful 95, nostalgic 76, thrilled 62). Rare feelings such as cozy (4),
-// hopeful (8) or dread (4) give weak scores, so they don't make good examples.
+// for a feeling with plenty of training examples (amused 544, moved 176,
+// thoughtful 109, nostalgic 85, thrilled 76 of 2,793 training reviews). Rare
+// feelings such as cozy or hopeful were folded into neighbours and score
+// weakly, so they don't make good examples.
 const STARTERS = [
   "a funny road trip movie",
   "a touching war drama",
@@ -85,7 +86,7 @@ export default async function SearchPage({
           lead={
             filmCount
               ? `Describe how you want to feel, or the story you want. Results come from ${filmCount.toLocaleString("en-US")} films, scored by our feelings model from their reviews.`
-              : "Describe how you want to feel, or the story you want. Films are scored by our feelings model from their reviews."
+              : "Describe how you want to feel, or the story you want. Films are scored by our feelings model from what their viewers wrote."
           }
         />
       ) : (

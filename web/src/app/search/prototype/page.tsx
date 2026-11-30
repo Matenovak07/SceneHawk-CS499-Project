@@ -60,7 +60,7 @@ export default async function SearchPage({
               Search <Em>prototype</Em>
             </>
           }
-          lead={`Our early research prototype: four search systems compared on ${films.length} hand-analyzed films. The main search covers our full catalogue.`}
+          lead={`Our first research prototype: four search systems compared side by side on ${films.length} films we analysed by hand. The main search covers all 2,871 films.`}
           actions={
             <Link href="/search" className={pillClass()}>
               Go to the main search

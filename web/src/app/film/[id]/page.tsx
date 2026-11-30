@@ -65,6 +65,9 @@ export default async function FilmPage({
         </span>
         Analysis index
       </Link>
+      <p className="mt-2 text-xs text-fg-faint">
+        A hand-written profile from our research prototype, one of 29 films.
+      </p>
 
       {/* Header */}
       <header className="mt-6 border-b border-line pb-10">

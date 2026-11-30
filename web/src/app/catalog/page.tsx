@@ -5,9 +5,9 @@ export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Analysis Index" };
 
-// The corpus as an index — every film's analytical profile at a glance.
-// This is what makes SceneHawk different from a metadata catalog:
-// each entry is really five short essays + structured attributes.
+// The research prototype's corpus: 29 films analysed by hand, each with five
+// short essays and structured attributes. The main search (/search, /chat)
+// covers the full 2,871 films through the feelings table instead.
 export default async function CatalogPage() {
   const films = await getFilmRepository().listFilms();
 
@@ -19,7 +19,7 @@ export default async function CatalogPage() {
             Film analysis <Em>index</Em>
           </>
         }
-        lead={`All ${films.length} films in the search, each analyzed for themes, atmosphere, narrative, visual language and characters. The set is small on purpose, so each entry can go deep.`}
+        lead={`The ${films.length} films we analysed by hand for our research prototype, each written up for themes, atmosphere, narrative, visual language and characters. The set is small on purpose, so each entry can go deep. The main search covers 2,871 films.`}
       />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
