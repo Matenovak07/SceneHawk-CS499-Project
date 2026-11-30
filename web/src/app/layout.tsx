@@ -32,11 +32,11 @@ export const metadata: Metadata = {
     template: "%s · SceneHawk",
   },
   description:
-    "Describe the film you want to feel. SceneHawk searches by atmosphere, pacing, and visual language — not genre, rating, or what you watched last.",
+    "Describe the film you want to feel. SceneHawk recommends films by how they made real viewers feel, read from their reviews by a model we trained, with the evidence shown.",
   openGraph: {
     title: "SceneHawk",
     description:
-      "Multi-agent film discovery — search by atmosphere, pacing, and visual language.",
+      "Film discovery by feeling: 2,871 films profiled from 36,680 viewer reviews.",
     images: ["/scenehawk.png"],
   },
 };
@@ -76,7 +76,18 @@ export default function RootLayout({
             className={`${containerClass} flex flex-col gap-3 py-8 font-mono text-xs text-fg-faint sm:flex-row sm:items-center sm:justify-between`}
           >
             <span>SceneHawk prototype · CSCI 49900, Hunter College</span>
-            <span>Research project · not a commercial service</span>
+            <span className="flex flex-wrap gap-x-4 gap-y-1">
+              <Link href="/about" className="transition-colors hover:text-fg">
+                About the project
+              </Link>
+              <a
+                href="https://github.com/sroger123/SceneHawk-CS499-Project"
+                className="transition-colors hover:text-fg"
+              >
+                Source on GitHub
+              </a>
+              <span>Research project · not a commercial service</span>
+            </span>
           </div>
         </footer>
       </body>

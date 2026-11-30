@@ -1,15 +1,17 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Wordmark, buttonClass, containerClass } from "@/components/ui";
+import { buttonClass, containerClass } from "@/components/ui";
 
 const NAV = [
   { label: "Search", href: "/search" },
   { label: "Chat", href: "/chat" },
   { label: "Analysis", href: "/catalog" },
   { label: "Collections", href: "/collections" },
+  { label: "About", href: "/about" },
 ];
 
 // Sticky, blurred header in the CoDeed style: wordmark, quiet links, one
@@ -45,8 +47,16 @@ export default function SiteNav() {
     <header className="sticky top-0 z-40 border-b border-line bg-canvas/70 backdrop-blur-[10px]">
       <nav aria-label="Main" className={`${containerClass} py-5`}>
         <div className="flex items-center justify-between">
-          <Link href="/" aria-label="SceneHawk home">
-            <Wordmark />
+          <Link href="/" aria-label="SceneHawk home" className="shrink-0">
+            {/* 1000×429 transparent logo; shown 44px tall in the header. */}
+            <Image
+              src="/scenehawk-logo.webp"
+              alt="SceneHawk"
+              width={1000}
+              height={429}
+              priority
+              className="h-11 w-auto"
+            />
           </Link>
 
           <div className="hidden items-center gap-[clamp(16px,3vw,32px)] min-[720px]:flex">
