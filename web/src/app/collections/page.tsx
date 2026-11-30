@@ -69,7 +69,7 @@ export default async function CollectionsPage() {
             Film collections by <Em>mood</Em>
           </>
         }
-        lead="Hand-picked groups of films that share a quality, not a genre. It is the same idea the search uses, put together by hand."
+        lead="Groups of films that share a feeling, not a genre, picked by hand from the 29 films we analysed for our research prototype. The same idea the search applies to all 2,871 films."
       />
 
       <div className="grid gap-4 md:grid-cols-2">

@@ -23,8 +23,9 @@ export default function ChatPage() {
       <ChatPanel />
 
       <p className="mt-4 text-center text-xs text-fg-faint">
-        Answers come only from the films in our database, never invented. The
-        feelings model is an early version, so scores are rough.
+        Answers come only from the 2,871 films in our database, never invented.
+        Feeling scores come from our model, so treat them as evidence to check,
+        not as fact.
       </p>
     </Container>
   );
