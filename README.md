@@ -4,6 +4,22 @@
 
 CSCI 49900, Hunter College (CUNY) · Group 3: Mate Novak, Roger Su, Apurba Acharya
 
+## At a glance
+
+| | |
+| --- | --- |
+| Films with a feelings profile | **2,871** |
+| Reviews scored by our own model | **36,680** |
+| Feelings on the fixed list | **21** (28 agreed, 7 rarest folded in) |
+| Reviews labelled by a language model | **3,898**, for about $0.30 |
+| Training labels double-checked by hand | **1,000** (123 fixed) |
+| Hand-labelled answer key | **111** reviews, never trained on |
+| Model score on the answer key | **0.637** with RoBERTa-large, mean of 3 runs (GPT 5.5: 0.740) |
+
+The website's [About page](web/src/app/about/page.tsx) (`/about`) tells the
+same story for visitors: what makes SceneHawk different, how it works, and how
+the model has improved.
+
 ## What SceneHawk does
 
 Most film search works on genre, cast and ratings. People often want
@@ -118,6 +134,38 @@ This is the part of SceneHawk we train ourselves.
 The large LLM is used only to create training examples. In the running system,
 feelings are scored by our model.
 
+## How the labels were made
+
+The model can only be as good as its labels, so most of the early weeks went
+here.
+
+1. **A fixed feelings list.** 28 feelings in six groups (fear and tension,
+   sadness and loss, warmth and uplift, excitement and wonder, reflection,
+   discomfort and anger), frozen on 18 October.
+2. **A written guide.** The main rule: label what the viewer *felt while
+   watching*, not whether they liked the film. Every disagreement became a
+   written rule in guide v2. Some examples:
+
+   | Case | Rule |
+   | --- | --- |
+   | "Funny", "scary", "haunting" | Effect words count |
+   | "Great", "awful", "boring" | Verdicts, not feelings: no label |
+   | Laughing at a bad film | Counts as amused |
+   | Anger at a bad film | No label; anger at what the film *shows* counts |
+   | A character's fear in a plot summary | Not the viewer's feeling |
+   | Nostalgic | Only when the film takes the viewer back to their own past |
+
+3. **Hand labels first.** The team labelled 111 reviews, with shared reviews
+   between labellers to compare. These became the answer key.
+4. **A language model for scale.** DeepSeek labelled 3,898 reviews with the
+   same guide, quoting the words behind every feeling. It was piloted on the
+   111 first (two rounds, 74–93% exact match) and spot-checked on 100 more
+   (78% match).
+5. **Split by film.** Learning, checking and exam sets share no film, so the
+   model cannot memorise a movie instead of learning feelings.
+6. **Checked again.** The team checked 1,000 training labels by hand and fixed
+   123, and added 150 hand-labelled reviews aimed at weak feelings.
+
 ## Evaluation
 
 Two tests, both reported in full:
@@ -138,12 +186,36 @@ hand-labelled reviews:
 | --- | --- |
 | Word-based baseline (TF-IDF) | 0.226 |
 | Our model, first version (6 epochs) | 0.401 |
-| **Our model, retrained 2026-11-08** (12 epochs, start + end of long reviews) | **0.503** |
-| GPT 5.5 | 0.735 |
+| Our model, retrained 2026-11-08 (12 epochs, start + end of long reviews) | 0.503 |
+| Our model, `roberta-base`, 2026-11-21 (21 merged feelings, + 150 hand labels, 3 seeds averaged) | 0.552 |
+| **Our model, `roberta-large`** (355M parameters, mean of 3 runs) | **0.637 ± 0.027** |
+| GPT 5.5 | 0.740 |
 
-The retrained model was picked on the separate checking reviews, not on this
-test. Three runs with the new settings scored 0.46 to 0.54 here (mean 0.50),
-so a different seed moves the score by a few points.
+On one consistent basis, the 21 merged feelings for every system, the
+progression is: word counting 0.279, the previous version 0.489,
+`roberta-base` 0.557 ± 0.027 and `roberta-large` 0.637 ± 0.027 (each the mean
+of three runs), against GPT 5.5 at 0.740. GPT's lead fell from 0.25 to 0.10.
+
+The practice-set experiment that picked the bigger model (mean average
+precision on the 454 checking reviews, one run each, same seed):
+
+| | `distilroberta` (82M) | `roberta-base` (125M) | `roberta-large` (355M) |
+| --- | --- | --- | --- |
+| Old labels, 2,643 reviews | 0.484 | 0.522 | not run |
+| + 150 new labels, 2,793 reviews | 0.516 | 0.565 | **0.598** |
+
+What we learned: bigger helps at every step, labels aimed at weak feelings
+help both models, and one run is not enough, since the seed alone moves the
+test score by up to 0.05. Biggest per-feeling gains from base to large:
+`moved` 0.35 → 0.56 and `joyful` 0.43 → 0.64. Strongest feeling: `amused`
+(0.83); weakest: `heartwarming` (0.54).
+
+Every version was picked on the separate checking reviews, not on this test.
+The 11/21 seeds scored 0.526, 0.570 and 0.574 alone (mean 0.557 ± 0.027), so a
+different seed moves the score by a few points. Scores up to 0.503 are on the
+original 28 feelings; from 0.552 on, on the 21 merged ones, where GPT 5.5
+scores 0.740 rather than 0.735 (see
+[chatbot/scripts/README.md](chatbot/scripts/README.md)).
 
 GPT's instructions were refined on these same reviews, so its lead may be
 inflated. The method and the wider comparison are in
@@ -157,10 +229,11 @@ inflated. The method and the wider comparison are in
 | Chat page | Answers from the feelings and description tables in Supabase (no separate server) |
 | Story matching on descriptions | Built |
 | Review collection and labeling | Done |
-| Feelings model | Retrained 2026-11-08: 0.503 on the answer key, up from 0.401 |
-| Feelings table | Filled 2026-11-15 by the retrained model, all 2,871 films (`fill_feelings_table.ipynb`, step 12) |
+| Feelings model | `roberta-large`, mean of 3 runs: 0.637 on the answer key. The website still uses the `roberta-base` average (0.552) |
+| Feelings table | Filled 2026-11-22 by the 3-seed `roberta-base` average, all 2,871 films (`fill_feelings_table.ipynb`, step 12) |
 | Genre filter, feeling match, combined scoring | Built (`match_films()` in Supabase) |
 | Results screen with scores and evidence | Built on the chat page |
+| About page | Built (`/about`): numbers, pipeline, model progress, research questions |
 
 ### Timeline (Oct 12 – Dec 18)
 
@@ -174,9 +247,30 @@ inflated. The method and the wider comparison are in
 Every week each of us reads one research paper and adds a summary to the
 shared notes, so design choices are grounded in prior work.
 
+### What we presented each week
+
+| Date | Presentation | Headline |
+| --- | --- | --- |
+| Oct 26 | Labelling the reviews | 111 hand labels, 3,898 LLM labels, guide v2, data split by film |
+| Nov 8 | Improving our model | 1,000 labels checked, 2 answer-key fixes, score 0.401 → 0.503 |
+| Nov 15 | Building our tables | Feelings and description tables for 2,871 films, in Supabase |
+| Nov 22 | Limits and next steps | What holds the model back (rare feelings, long reviews), four papers to build on, goal of ~0.75 |
+| Latest | Bigger models | 28 → 21 feelings, 150 aimed hand labels, `roberta-large`: 0.489 → 0.637 |
+
+### Our research questions
+
+1. **Find feelings in text.** Can we reliably find emotions in the way people
+   write?
+2. **Build a film's profile.** Can we combine many different opinions into one
+   emotional profile of a film?
+3. **Match it to a person.** Can we use that profile to recommend films that
+   fit what someone wants to feel?
+
+Questions 2 and 3 are what make SceneHawk more than a text classifier.
+
 ### Still to decide
 
-- The final base model (`distilroberta-base` so far; `roberta-base` not tried yet)
+- Whether to move the website's feelings table to `roberta-large` (0.637), from the `roberta-base` average it uses now (0.552)
 - What score counts as good enough for our model
 - Whether our model or a general LLM labels every review
 
@@ -200,7 +294,7 @@ shared notes, so design choices are grounded in prior work.
 
 ```
 web/                    The website (Next.js), deployed to Vercel
-  src/app/              Pages and API routes
+  src/app/              Pages and API routes (search, chat, film, catalog, collections, about)
   src/components/       UI components
   src/lib/              Search pipelines, retrieval, feelings search, data access
   data/films/           Small hand-analyzed film set used by the search page
