@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import Faq, { type FaqItem } from "@/components/Faq";
 import {
@@ -13,19 +14,59 @@ import {
 } from "@/components/ui";
 import { PIPELINE_LABELS, PIPELINE_MODES, type PipelineMode } from "@/lib/types";
 
-// Defines the three discovery steps
+// Every number here matches the About page and the README. Sources: the weekly
+// progress slides and chatbot/scripts/README.md. Change all three together.
+const STATS = [
+  { n: "2,871", t: "films with a feelings profile" },
+  { n: "36,680", t: "reviews read by our model" },
+  { n: "21", t: "feelings on one fixed list" },
+];
+
+// The main search, as it works today (/search and /chat).
 const STEPS = [
   {
-    title: "You describe a mood",
-    body: "Atmosphere, pacing and visual style, in your own words. For example: isolated and unsettling, slow burn, no jump scares.",
+    title: "You say how you want to feel",
+    body: "In your own words, with a story or genre if you like: “a touching war drama”, “something funny, not horror”.",
   },
   {
-    title: "Agents search the analysis",
-    body: "Separate agents look for evidence in themes, mood, narrative structure and cinematography.",
+    title: "We read the request",
+    body: "It is split into feelings, story words and genres. Words outside our list land on the closest feeling.",
   },
   {
-    title: "You get ranked matches",
-    body: "Each film comes with a reason, taken from the analysis it was found in.",
+    title: "Films are ranked, with evidence",
+    body: "Each film's feeling scores and plot are matched to your request, and every pick quotes the review that shows the feeling.",
+  },
+];
+
+// What makes SceneHawk new. Kept to three so it reads at a glance; the About
+// page has the full list.
+const DIFFS = [
+  {
+    t: "Feelings from real viewers",
+    b: "Other services sort by genre, ratings or what you watched. SceneHawk reads what thousands of viewers wrote after watching, and scores how each film made them feel.",
+  },
+  {
+    t: "Our own model, free to run",
+    b: "A RoBERTa model we fine-tuned scores 21 feelings in every review. Every film gets one fixed profile, so the same film always scores the same, and it costs nothing per review.",
+  },
+  {
+    t: "Evidence with every pick",
+    b: "Each match shows the feeling scores behind it and a quote from a real review, so a recommendation can be checked instead of trusted.",
+  },
+];
+
+const PIPELINE = [
+  {
+    t: "Reviews in, feelings out",
+    b: "The model reads each review and scores what the viewer felt: tense, moved, amused and 18 more.",
+  },
+  {
+    t: "One profile per film",
+    b: "Review scores are averaged per film. Films with only a few reviews are marked low confidence.",
+  },
+  {
+    t: "Matched with the story",
+    b: "Your feeling words are matched against the profiles, your story words against each plot summary.",
   },
 ];
 
@@ -36,157 +77,124 @@ const SYSTEM_BLURBS: Record<PipelineMode, string> = {
   multi: "Specialized agents retrieve per dimension; a ranker fuses their evidence.",
 };
 
-// Why SceneHawk, in the CoDeed "Why CoDeed" layout
-const DIFFS = [
-  {
-    t: "Search by feeling, not genre",
-    b: "Ask for “a touching war drama” or “a funny road trip movie” and get films that feel that way, not just films with the right label.",
-  },
-  {
-    t: "Evidence with every pick",
-    b: "Each match shows the scores behind it and the review or analysis it came from, so a recommendation can be checked.",
-  },
-  {
-    t: "Our own feelings model",
-    b: "A fine-tuned model reads film reviews and scores 21 feelings. Every film gets one fixed profile, so the same film always scores the same.",
-  },
-];
-
-// The feelings pipeline, in the CoDeed "cross-border" band layout
-const PIPELINE = [
-  {
-    t: "Reviews in, feelings out",
-    b: "The model reads each review and scores what the viewer felt: tense, moved, amused and 18 more.",
-  },
-  {
-    t: "One profile per film",
-    b: "Review scores are averaged per film. Films with few reviews are marked low confidence.",
-  },
-  {
-    t: "Matched with the story",
-    b: "Your feeling words are matched against the profiles, your story words against each description.",
-  },
-];
-
-// Stores questions and answers
 const FAQS: FaqItem[] = [
   {
     q: "What is SceneHawk?",
     a: [
-      "A film discovery system that searches by experience (atmosphere, pacing and visual language) instead of genre labels or ratings.",
-      "Under the hood, it's a multi-agent pipeline running over a curated analytical film corpus, plus a feelings model trained on film reviews.",
+      "A film search that works on feeling. You describe the experience you want, and SceneHawk ranks 2,871 films by how their viewers said they felt, read from 36,680 reviews by a model we trained.",
+      "It is a capstone research project at Hunter College (CUNY), not a commercial service.",
+    ],
+  },
+  {
+    q: "How is this different from IMDb, Netflix or a chatbot?",
+    a: [
+      "IMDb indexes facts and ratings; Netflix ranks by genre and watch history. A general chatbot answers from memory, so its picks change from one ask to the next and can't be checked.",
+      "SceneHawk has a fixed feelings profile for every film, built from real reviews, and shows the evidence behind every pick.",
+    ],
+  },
+  {
+    q: "How accurate is the feelings model?",
+    a: [
+      "We test it on 111 reviews our team labelled by hand, which it never sees in training. Our best model (RoBERTa-large, averaged over three training runs) scores 0.637 macro-F1, up from 0.279 for a word-counting baseline and 0.489 for our previous version.",
+      "The site's feelings table currently comes from the RoBERTa-base version (0.552). The About page has the full results and how we measured them.",
+    ],
+  },
+  {
+    q: "What does a match score mean?",
+    a: [
+      "It is a retrieval score: how well a film's feeling scores and plot fit your request. It is not a quality rating. Feeling scores are the average our model gave the film's reviews, from 0 to 1.",
+    ],
+  },
+  {
+    q: "What are the Analysis and Collections pages?",
+    a: [
+      "Our first research prototype: 29 films we analysed by hand for themes, atmosphere, narrative and visual style, used to compare four search systems side by side. The main search and chat cover the full 2,871 films.",
     ],
   },
   {
     q: "Do I need an account?",
     a: [
-      "No. SceneHawk only searches a public film corpus. There's nothing personal to store or protect, so there's no sign-in.",
-    ],
-  },
-  {
-    q: "How is this different from IMDb or Netflix?",
-    a: [
-      "IMDb indexes metadata; Netflix ranks by watch history and genre. SceneHawk retrieves how films actually feel (the dread, the pacing, the cinematography) and explains why each match fits your request.",
-    ],
-  },
-  {
-    q: "Where does the film analysis come from?",
-    a: [
-      "A curated knowledge base of structured analytical profiles: themes, atmosphere, narrative structure, visual style and technique for each film.",
-      "The corpus is deliberately small but deep. This is a research prototype, not a catalog of everything.",
-    ],
-  },
-  {
-    q: "What does a match score actually mean?",
-    a: [
-      "It's a retrieval score: how strongly a film's profile matches the criteria you described. It's not a quality rating and isn't scientifically validated. It's evidence weight, honestly labeled.",
-    ],
-  },
-  {
-    q: "Why recommend films I've never heard of?",
-    a: [
-      "Conventional systems surface the same popular titles. SceneHawk's corpus deliberately includes cult and obscure films, and matching on experience rather than popularity helps surface titles that genre filters bury.",
+      "No. SceneHawk only searches a public film database, so there is nothing personal to store and no sign-in.",
     ],
   },
 ];
 
-// Renders the main homepage content
 export default function Home() {
   return (
     <div>
       {/* ─── Hero ─────────────────────────────────────────── */}
       {/* Kept on purpose: the team chose this headline over a plainer one. */}
       <Container>
-        <header className="pb-[clamp(48px,8vh,96px)] pt-[clamp(56px,10vh,96px)]">
-          <Eyebrow className="mb-6">Multi-agent film discovery</Eyebrow>
+        <header className="pb-[clamp(48px,8vh,96px)] pt-[clamp(40px,8vh,80px)]">
+          <Image
+            src="/scenehawk-logo.webp"
+            alt=""
+            aria-hidden
+            width={1000}
+            height={429}
+            priority
+            className="mb-8 h-auto w-[min(420px,80vw)]"
+          />
+          <Eyebrow className="mb-6">Film discovery by feeling</Eyebrow>
           <h1 className="max-w-[18ch] font-display text-[clamp(38px,7vw,88px)] leading-[1.02] tracking-[-0.03em]">
             Describe the film
             <br />
             you want to <Em>feel.</Em>
           </h1>
-          <p className="mt-7 max-w-[52ch] text-[clamp(16px,2vw,20px)] leading-[1.55] text-fg-muted">
-            For people who know what kind of evening they want but not which
-            title delivers it. Search by atmosphere, pacing, and visual
-            language instead of genre, rating, or what you watched last.
+          <p className="mt-7 max-w-[54ch] text-[clamp(16px,2vw,20px)] leading-[1.55] text-fg-muted">
+            SceneHawk recommends films by how they made real viewers feel. A
+            model we trained reads their reviews, gives every film an emotional
+            profile, and shows the evidence behind every pick.
           </p>
           <div className="mt-10 flex flex-wrap gap-3.5">
             <Link href="/search" className={`${buttonClass("primary", "lg")} group`}>
               Start a search <Arrow />
             </Link>
-            <a href="#how-it-works" className={buttonClass("secondary", "lg")}>
-              See how it works
-            </a>
+            <Link href="/about" className={buttonClass("secondary", "lg")}>
+              How it works
+            </Link>
           </div>
         </header>
       </Container>
 
-      {/* ─── How it works ─────────────────────────────────── */}
+      {/* ─── By the numbers ───────────────────────────────── */}
+      <section className="border-t border-line" aria-label="SceneHawk by the numbers">
+        <Container className="grid gap-6 py-8 sm:grid-cols-3">
+          {STATS.map((x) => (
+            <div key={x.t} className="flex items-baseline gap-3">
+              <span className="font-display text-[clamp(28px,3.4vw,38px)] leading-none tracking-[-0.02em] text-accent tabular-nums">
+                {x.n}
+              </span>
+              <span className="text-sm leading-snug text-fg-muted">{x.t}</span>
+            </div>
+          ))}
+        </Container>
+      </section>
+
+      {/* ─── How a search works ───────────────────────────── */}
       <Band soft id="how-it-works" innerClassName="!py-[clamp(48px,8vh,96px)]">
-        <SectionTitle className="max-w-[22ch]">How the search works</SectionTitle>
+        <SectionTitle className="max-w-[22ch]">How a search works</SectionTitle>
         <p className="mt-4 max-w-[58ch] text-[15px] leading-relaxed text-fg-muted">
           Three steps from a feeling to a film, with the evidence attached.
         </p>
-        <div className="mt-10 grid gap-7 [grid-template-columns:repeat(auto-fit,minmax(240px,1fr))]">
-          {STEPS.map((s) => (
-            <Card key={s.title} tone="canvas" className="px-[22px] py-6">
-              <h3 className="mb-2 font-display text-[19px]">{s.title}</h3>
-              <p className="text-sm leading-relaxed text-fg-muted">{s.body}</p>
-            </Card>
-          ))}
-        </div>
-      </Band>
-
-      {/* ─── The four systems ─────────────────────────────── */}
-      <Band soft innerClassName="!py-[clamp(40px,6vh,72px)]" className="border-b">
-        <div className="mb-9 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-display text-[clamp(22px,3vw,30px)]">
-            Four search systems, compared
-          </h2>
-          <Label>Research comparison</Label>
-        </div>
-        <ul className="grid gap-px overflow-hidden rounded-[14px] bg-line">
-          {PIPELINE_MODES.map((m) => (
-            <li key={m}>
-              <Link
-                href={`/search/prototype?mode=${m}`}
-                className="grid items-center gap-x-[clamp(16px,3vw,40px)] gap-y-2 bg-canvas px-[clamp(18px,3vw,28px)] py-[22px] transition-colors hover:bg-surface-2 sm:grid-cols-[1.1fr_1.6fr_auto]"
-              >
-                <span className="text-base font-medium text-fg">{PIPELINE_LABELS[m]}</span>
-                <span className="text-sm leading-relaxed text-fg-muted">{SYSTEM_BLURBS[m]}</span>
-                <span className="font-mono text-xs uppercase tracking-[0.08em] text-fg-faint sm:text-right">
-                  {m === "multi" ? <span className="text-accent">Default</span> : "Compare"}
-                </span>
-              </Link>
+        <ol className="mt-10 grid gap-7 [grid-template-columns:repeat(auto-fit,minmax(240px,1fr))]">
+          {STEPS.map((s, i) => (
+            <li key={s.title}>
+              <Card tone="canvas" className="h-full px-[22px] py-6">
+                <p className="mb-3 font-mono text-xs text-accent">0{i + 1}</p>
+                <h3 className="mb-2 font-display text-[19px]">{s.title}</h3>
+                <p className="text-sm leading-relaxed text-fg-muted">{s.body}</p>
+              </Card>
             </li>
           ))}
-        </ul>
+        </ol>
       </Band>
 
-      {/* ─── Why SceneHawk ────────────────────────────────── */}
+      {/* ─── What's new ───────────────────────────────────── */}
       <Container>
         <section className="grid items-start gap-[clamp(28px,5vw,72px)] py-[clamp(56px,9vh,110px)] min-[720px]:grid-cols-[minmax(220px,0.8fr)_1.6fr]">
           <h2 className="font-display text-[clamp(28px,4vw,44px)] leading-[1.05] tracking-[-0.02em]">
-            Why <span className="text-accent">SceneHawk</span>
+            What&apos;s new about <span className="text-accent">SceneHawk</span>
           </h2>
           <div>
             {DIFFS.map((d, i) => (
@@ -198,6 +206,12 @@ export default function Home() {
                 <p className="max-w-[58ch] text-[15px] leading-relaxed text-fg-muted">{d.b}</p>
               </div>
             ))}
+            <Link
+              href="/about"
+              className="group mt-2 inline-flex items-center gap-2 text-sm text-accent transition-colors hover:text-accent-hi"
+            >
+              More on what makes SceneHawk different <Arrow />
+            </Link>
           </div>
         </section>
       </Container>
@@ -225,8 +239,38 @@ export default function Home() {
         </Link>
       </Band>
 
+      {/* ─── The research prototype ───────────────────────── */}
+      <Band innerClassName="!py-[clamp(40px,6vh,72px)]" className="border-b">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-display text-[clamp(22px,3vw,30px)]">
+            Where it started: four search systems, compared
+          </h2>
+          <Label>Research prototype · 29 films</Label>
+        </div>
+        <p className="mb-8 max-w-[64ch] text-sm leading-relaxed text-fg-muted">
+          Before the feelings model, we analysed 29 films by hand and compared
+          four ways of searching them. You can still run all four side by side.
+        </p>
+        <ul className="grid gap-px overflow-hidden rounded-[14px] bg-line">
+          {PIPELINE_MODES.map((m) => (
+            <li key={m}>
+              <Link
+                href={`/search/prototype?mode=${m}`}
+                className="grid items-center gap-x-[clamp(16px,3vw,40px)] gap-y-2 bg-canvas px-[clamp(18px,3vw,28px)] py-[22px] transition-colors hover:bg-surface-2 sm:grid-cols-[1.1fr_1.6fr_auto]"
+              >
+                <span className="text-base font-medium text-fg">{PIPELINE_LABELS[m]}</span>
+                <span className="text-sm leading-relaxed text-fg-muted">{SYSTEM_BLURBS[m]}</span>
+                <span className="font-mono text-xs uppercase tracking-[0.08em] text-fg-faint sm:text-right">
+                  Compare
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Band>
+
       {/* ─── Closing ──────────────────────────────────────── */}
-      <section className="border-t border-line px-5 py-[clamp(56px,9vh,110px)] text-center">
+      <section className="px-5 py-[clamp(56px,9vh,110px)] text-center">
         <h2 className="font-display text-[clamp(28px,4vw,48px)] tracking-[-0.02em]">
           Films, found by <Em>feeling.</Em>
         </h2>
