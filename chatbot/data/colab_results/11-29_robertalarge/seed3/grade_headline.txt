@@ -1,0 +1,24 @@
+split answer_key: 111 reviews, 111 with predictions
+
+feeling           thr  sup  tp  fp   prec    rec     F1
+-------------------------------------------------------------
+tense            0.60    7   4   1  0.800  0.571  0.667 *
+sad              0.45    5   3   2  0.600  0.600  0.600 *
+moved            0.55    6   6   8  0.429  1.000  0.600 *
+heartwarming     0.80    5   3   1  0.750  0.600  0.667 *
+joyful           0.50    5   3   2  0.600  0.600  0.600 *
+thrilled         0.50    4   3   1  0.750  0.750  0.750 *
+amused           0.35   20  19   5  0.792  0.950  0.864
+thoughtful       0.45    9   4   0  1.000  0.444  0.615
+nostalgic        0.45    4   1   0  1.000  0.250  0.400 *
+confused         0.50    3   1   0  1.000  0.333  0.500 *
+disgusted        0.50    5   4   0  1.000  0.800  0.889 *
+-------------------------------------------------------------
+
+macro-F1 over the 11 feelings with >= 3 team-labelled examples: 0.650
+  ^ cite it with that qualifier, never as bare macro-F1
+
+for contrast, over all 21 (do not headline this): 0.526
+  the 10 excluded: scared, unsettled, disturbed, bittersweet, uplifted, awed, curious, inspired, uncomfortable, angry
+
+* 9 reportable feelings have few answer-key positives; their F1 swings on one or two reviews.

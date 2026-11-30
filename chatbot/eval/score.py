@@ -111,6 +111,47 @@ def confusion(truth, preds, i, thr):
 MIN_VAL_SUPPORT = 10    # positives needed before a feeling earns its own threshold
 
 
+def shrunk_thresholds(truth, preds, feelings, k, grid=None, verbose=False):
+    """Each feeling's best threshold, pulled toward one global threshold in
+    proportion to how few val positives it has: weight n / (n + k).
+
+    The --min-support rule above is all-or-nothing: 9 positives get the global
+    cut, 10 get a cut fitted to those 10 alone. Shrinking is the smooth version.
+    Optional, not the default. On 11/28, 40 x 2-fold cross-validation inside
+    val (DeepSeek's labels, 11 headline feelings) put every rule tried, this
+    one and min-support 5/10/20/global, within 0.02 macro-F1 of each other:
+    no rule clearly beats the default."""
+    grid = grid or [i / 100 for i in range(5, 96, 5)]
+    support = {f: sum(1 for rid, labels in truth.items()
+                      if rid in preds and labels[i] == 1)
+               for i, f in enumerate(feelings)}
+    present = [i for i, f in enumerate(feelings) if support[f] > 0]
+    best, g = -1.0, 0.5
+    for thr in grid:
+        f1s = [x for i in present
+               for x in [prf(*confusion(truth, preds, i, thr))[2]] if x is not None]
+        if f1s and sum(f1s) / len(f1s) >= best:
+            best, g = sum(f1s) / len(f1s), thr
+    out = {}
+    for i, f in enumerate(feelings):
+        n = support[f]
+        if not n:
+            out[f] = g
+            continue
+        b, bt = -1.0, g
+        for thr in grid:
+            _, _, f1 = prf(*confusion(truth, preds, i, thr))
+            if f1 is not None and f1 >= b:
+                b, bt = f1, thr
+        w = n / (n + k)
+        out[f] = round(w * bt + (1 - w) * g, 4)
+    if verbose:
+        print(f"shrunk thresholds, k = {k}: global {g:.2f} (mean F1 {best:.3f} "
+              f"over {len(present)} feelings), each feeling weighted n/(n+{k})")
+        print()
+    return out
+
+
 def tune_thresholds(truth, preds, feelings, grid=None, verbose=False):
     """Per-feeling thresholds where the data supports them, one global
     threshold everywhere else.
@@ -263,6 +304,9 @@ def main():
                     help="fit per-feeling thresholds on this split (use val)")
     ap.add_argument("--thresholds", help="frozen thresholds from a --tune run")
     ap.add_argument("--out", help="where to write tuned thresholds")
+    ap.add_argument("--shrink", type=float, default=None, metavar="K",
+                    help="with --tune: shrunk thresholds (see shrunk_thresholds) "
+                         "instead of the min-support rule")
     ap.add_argument("--wide", action="store_true",
                     help="answer key only: every review, over the reportable tier")
     args = ap.parse_args()
@@ -290,7 +334,8 @@ def main():
           f"{len(overlap)} with predictions\n")
 
     if args.tune:
-        thr = tune_thresholds(truth, preds, feelings, verbose=True)
+        thr = (shrunk_thresholds(truth, preds, feelings, args.shrink, verbose=True)
+               if args.shrink else tune_thresholds(truth, preds, feelings, verbose=True))
     elif args.thresholds:
         thr = json.loads(Path(args.thresholds).read_text(encoding="utf-8"))
     else:

@@ -1,0 +1,88 @@
+{
+  "model_version": "robertalarge_e12_headtail_f21_s49900-20261129-1615",
+  "weights": "/content/drive/MyDrive/scenehawk/models/robertalarge_e12_headtail_f21_s49900-20261129-1615",
+  "model": "roberta-large",
+  "seed": 49900,
+  "max_len": 512,
+  "truncation": "head_tail",
+  "head": 128,
+  "batch": 4,
+  "accum": 4,
+  "amp": true,
+  "epochs": 12,
+  "lr": 1e-05,
+  "warmup": 0.1,
+  "weight_decay": 0.01,
+  "pos_weight": "sqrt(neg/pos), 1 where a feeling has no train positives",
+  "selection": "best epoch by mean average precision on val",
+  "best_epoch": 8,
+  "val_mean_ap": 0.5982,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.5471,
+      "val_mean_ap": 0.0517
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.3937,
+      "val_mean_ap": 0.3167
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.2753,
+      "val_mean_ap": 0.4592
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.2071,
+      "val_mean_ap": 0.5299
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.158,
+      "val_mean_ap": 0.552
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.1268,
+      "val_mean_ap": 0.5702
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.1052,
+      "val_mean_ap": 0.5864
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.0869,
+      "val_mean_ap": 0.5982
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.0745,
+      "val_mean_ap": 0.5831
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.0661,
+      "val_mean_ap": 0.5842
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.0607,
+      "val_mean_ap": 0.5882
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.0577,
+      "val_mean_ap": 0.5826
+    }
+  ],
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.22.1",
+    "scikit-learn": "1.6.1"
+  },
+  "gpu": "Tesla T4"
+}

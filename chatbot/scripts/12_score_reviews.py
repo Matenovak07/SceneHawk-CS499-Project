@@ -132,8 +132,10 @@ def score_batches(tok, model, device, rows, batch, settings):
     for i in range(0, len(rows), batch):
         chunk = rows[i:i + batch]
         enc = encode(tok, [r[2] for r in chunk], settings).to(device)
+        # fp16 unless the model was trained without it (AMP = False in the
+        # training notebook, saved in scenehawk_settings.json).
         with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16,
-                                             enabled=device == "cuda"):
+                                             enabled=device == "cuda" and settings.get("amp", True)):
             logits = model(**enc).logits
         probs = torch.sigmoid(logits.float()).cpu().numpy()
         yield chunk, probs

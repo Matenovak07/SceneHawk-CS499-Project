@@ -64,4 +64,4 @@ The three runs are in `../seed1/`, `../seed2/` and `../seed3/`. Here:
 
 Rebuild both from `chatbot/`:
 
-    python eval/seed_avg.py data/colab_results/seed_average data/colab_results/seed1/roberta_e12_headtail_f21_s49900_val.jsonl data/colab_results/seed2/roberta_e12_headtail_f21_s49901_val.jsonl data/colab_results/seed3/roberta_e12_headtail_f21_s49902_val.jsonl
+    python eval/seed_avg.py data/colab_results/11-21_roberta/seed_average data/colab_results/11-21_roberta/seed1/roberta_e12_headtail_f21_s49900_val.jsonl data/colab_results/11-21_roberta/seed2/roberta_e12_headtail_f21_s49901_val.jsonl data/colab_results/11-21_roberta/seed3/roberta_e12_headtail_f21_s49902_val.jsonl
