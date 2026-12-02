@@ -1,4 +1,4 @@
--- 2026-12-02: several genres mean films with ALL of them, when there are enough.
+-- Several genres mean films with ALL of them, when there are enough.
 --
 -- "A moving war drama" asks for War and Drama. match_films used to keep films
 -- with ANY of the asked-for genres, so the large Drama genre filled the results
