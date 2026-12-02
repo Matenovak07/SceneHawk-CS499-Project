@@ -14,7 +14,7 @@ CSCI 49900, Hunter College (CUNY) · Group 3: Mate Novak, Roger Su, Apurba Achar
 | Reviews labelled by a language model | **3,898**, for about $0.30 |
 | Training labels double-checked by hand | **1,000** (123 fixed) |
 | Hand-labelled answer key | **111** reviews, never trained on |
-| Model score on the answer key | **0.637** with RoBERTa-large, mean of 3 runs (GPT 5.5: 0.740) |
+| Model score on the answer key | **0.637** with RoBERTa-large, mean of 3 runs (macro-F1 over the 11 feelings with ≥ 3 team-labelled examples; GPT 5.5: 0.740) |
 
 The website's [About page](web/src/app/about/page.tsx) (`/about`) tells the
 same story for visitors: what makes SceneHawk different, how it works, and how
@@ -187,7 +187,7 @@ hand-labelled reviews:
 | Word-based baseline (TF-IDF) | 0.226 |
 | Our model, first version (6 epochs) | 0.401 |
 | Our model, retrained 2026-11-08 (12 epochs, start + end of long reviews) | 0.503 |
-| Our model, `roberta-base`, 2026-11-21 (21 merged feelings, + 150 hand labels, 3 seeds averaged) | 0.552 |
+| Our model, `roberta-base`, 2026-11-21 (21 merged feelings, + 150 hand labels, mean of 3 runs) | 0.557 ± 0.027 |
 | **Our model, `roberta-large`** (355M parameters, mean of 3 runs) | **0.637 ± 0.027** |
 | GPT 5.5 | 0.740 |
 
@@ -213,7 +213,7 @@ test score by up to 0.05. Biggest per-feeling gains from base to large:
 Every version was picked on the separate checking reviews, not on this test.
 The 11/21 seeds scored 0.526, 0.570 and 0.574 alone (mean 0.557 ± 0.027), so a
 different seed moves the score by a few points. Scores up to 0.503 are on the
-original 28 feelings; from 0.552 on, on the 21 merged ones, where GPT 5.5
+original 28 feelings; from 0.557 on, on the 21 merged ones, where GPT 5.5
 scores 0.740 rather than 0.735 (see
 [chatbot/scripts/README.md](chatbot/scripts/README.md)).
 
@@ -229,8 +229,8 @@ inflated. The method and the wider comparison are in
 | Chat page | Answers from the feelings and description tables in Supabase (no separate server) |
 | Story matching on descriptions | Built |
 | Review collection and labeling | Done |
-| Feelings model | `roberta-large`, mean of 3 runs: 0.637 on the answer key. The website still uses the `roberta-base` average (0.552) |
-| Feelings table | Filled 2026-11-22 by the 3-seed `roberta-base` average, all 2,871 films (`fill_feelings_table.ipynb`, step 12) |
+| Feelings model | `roberta-large`, mean of 3 runs: 0.637 on the answer key. The website uses the three runs' scores averaged together, which scores 0.670 on the same test |
+| Feelings table | Filled 2026-12-02 by the 3-run `roberta-large` average (`robertalarge_e12_headtail_f21_seedavg3-20261129`), all 2,871 films (`fill_feelings_table.ipynb`, step 12) |
 | Genre filter, feeling match, combined scoring | Built (`match_films()` in Supabase) |
 | Results screen with scores and evidence | Built on the chat page |
 | About page | Built (`/about`): numbers, pipeline, model progress, research questions |
@@ -270,7 +270,6 @@ Questions 2 and 3 are what make SceneHawk more than a text classifier.
 
 ### Still to decide
 
-- Whether to move the website's feelings table to `roberta-large` (0.637), from the `roberta-base` average it uses now (0.552)
 - What score counts as good enough for our model
 - Whether our model or a general LLM labels every review
 
