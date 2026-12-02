@@ -441,7 +441,9 @@ Run `db/migrations/2026-11-06_search.sql` in the Supabase SQL editor once
 first. It adds the description search index, the `match_films()` function
 the website calls, and row level security. Then run
 `db/migrations/2026-11-15_evidence_quote.sql`, which makes the quote under each
-result start at the sentence that shows the feeling.
+result start at the sentence that shows the feeling, and then
+`db/migrations/2026-12-02_genre_all.sql`, which makes several genres ("war
+drama") mean films with all of them when there are enough.
 
     python scripts/13_build_descriptions.py    # film_keywords, seconds, no GPU
     # notebooks/fill_feelings_table.ipynb in Colab, which runs:

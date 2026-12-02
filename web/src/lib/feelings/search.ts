@@ -144,7 +144,7 @@ export function writeReply({ read, films }: FeelingSearch): string {
       : "Here are some films to start with:",
   );
   if (films[0]?.genreRelaxed) {
-    lines.push("(Too few films had that genre, so the genre filter was loosened.)");
+    lines.push("(Too few films had every genre you asked for, so the genre filter was loosened.)");
   }
   lines.push("");
 
@@ -166,7 +166,7 @@ export function writeReply({ read, films }: FeelingSearch): string {
 
   lines.push("");
   lines.push(
-    "Feeling scores are the average our feelings model gave the film's reviews (0 to 1). The model is an early version, so treat them as rough.",
+    "Feeling scores are the average our feelings model gave the film's reviews (0 to 1). They are estimates, so treat small differences as rough.",
   );
   return lines.join("\n");
 }

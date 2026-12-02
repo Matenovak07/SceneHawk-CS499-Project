@@ -156,7 +156,7 @@ export default async function SearchPage({
 
           {films[0]?.genreRelaxed && (
             <div className="mt-6">
-              <Notice>Too few films had that genre, so the genre filter was loosened.</Notice>
+              <Notice>Too few films had every genre you asked for, so the genre filter was loosened.</Notice>
             </div>
           )}
 
