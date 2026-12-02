@@ -95,8 +95,8 @@ const FAQS: FaqItem[] = [
   {
     q: "How accurate is the feelings model?",
     a: [
-      "We test it on 111 reviews our team labelled by hand, which it never sees in training. Our best model (RoBERTa-large, averaged over three training runs) scores 0.637 macro-F1, up from 0.279 for a word-counting baseline and 0.489 for our previous version.",
-      "The site's feelings table currently comes from the RoBERTa-base version (0.552). The About page has the full results and how we measured them.",
+      "We test it on 111 reviews our team labelled by hand, which it never sees in training. Our best model (RoBERTa-large, averaged over three training runs) scores 0.637 macro-F1 over the 11 feelings with at least 3 team-labelled examples, up from 0.279 for a word-counting baseline and 0.489 for our previous version.",
+      "The site's feelings scores come from all three RoBERTa-large runs averaged together, which scores 0.670 on the same test. The About page has the full results and how we measured them.",
     ],
   },
   {

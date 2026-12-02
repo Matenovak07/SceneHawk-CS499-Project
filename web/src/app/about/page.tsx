@@ -292,8 +292,8 @@ export default function AboutPage() {
             Macro-F1 over the 11 feelings with at least 3 team-labelled examples,
             111 reviews, every system scored the same way on the same 21 feelings.
             The RoBERTa rows are the mean of three training runs. The website
-            currently uses the averaged RoBERTa-base scores (0.552); RoBERTa-large
-            is not on it yet.
+            averages the three RoBERTa-large runs together; that combination
+            scores 0.670 on the same test.
           </p>
 
           <div className="mt-12">
