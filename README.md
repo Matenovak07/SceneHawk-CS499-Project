@@ -14,7 +14,7 @@ CSCI 49900, Hunter College (CUNY) · Group 3: Mate Novak, Roger Su, Apurba Achar
 | Reviews labelled by a language model | **3,898**, for about $0.30 |
 | Training labels double-checked by hand | **1,000** (123 fixed) |
 | Hand-labelled answer key | **111** reviews, never trained on |
-| Model score on the answer key | **0.637** with RoBERTa-large, mean of 3 runs (macro-F1 over the 11 feelings with ≥ 3 team-labelled examples; GPT 5.5: 0.740) |
+| Model score on the answer key | **0.637** with RoBERTa-large, mean of 3 runs (macro-F1 over the 11 feelings with ≥ 3 team-labelled examples; GPT 5.5: 0.723 ± 0.018, also a mean of 3 runs) |
 
 The website's [About page](web/src/app/about/page.tsx) (`/about`) tells the
 same story for visitors: what makes SceneHawk different, how it works, and how
@@ -189,12 +189,14 @@ hand-labelled reviews:
 | Our model, retrained 2026-11-08 (12 epochs, start + end of long reviews) | 0.503 |
 | Our model, `roberta-base`, 2026-11-21 (21 merged feelings, + 150 hand labels, mean of 3 runs) | 0.557 ± 0.027 |
 | **Our model, `roberta-large`** (355M parameters, mean of 3 runs) | **0.637 ± 0.027** |
-| GPT 5.5 | 0.740 |
+| GPT 5.5 (mean of 3 runs) | 0.723 ± 0.018 |
 
 On one consistent basis, the 21 merged feelings for every system, the
 progression is: word counting 0.279, the previous version 0.489,
 `roberta-base` 0.557 ± 0.027 and `roberta-large` 0.637 ± 0.027 (each the mean
-of three runs), against GPT 5.5 at 0.740. GPT's lead fell from 0.25 to 0.10.
+of three runs), against GPT 5.5 at 0.723 ± 0.018. GPT's lead fell from 0.23 to 0.09.
+GPT 5.5 took the test three times with the same prompt, like our three
+training runs: 0.740, 0.704 and 0.726.
 
 The practice-set experiment that picked the bigger model (mean average
 precision on the 454 checking reviews, one run each, same seed):
@@ -213,8 +215,8 @@ test score by up to 0.05. Biggest per-feeling gains from base to large:
 Every version was picked on the separate checking reviews, not on this test.
 The 11/21 seeds scored 0.526, 0.570 and 0.574 alone (mean 0.557 ± 0.027), so a
 different seed moves the score by a few points. Scores up to 0.503 are on the
-original 28 feelings; from 0.557 on, on the 21 merged ones, where GPT 5.5
-scores 0.740 rather than 0.735 (see
+original 28 feelings; from 0.557 on, on the 21 merged ones, where GPT 5.5's
+first run scores 0.740 rather than 0.735 (see
 [chatbot/scripts/README.md](chatbot/scripts/README.md)).
 
 GPT's instructions were refined on these same reviews, so its lead may be

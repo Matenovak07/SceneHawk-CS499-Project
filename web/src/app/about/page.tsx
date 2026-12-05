@@ -76,13 +76,13 @@ const QUERY = [
 
 // Macro-F1 over the 11 feelings with at least 3 team-labelled examples, on the
 // team's 111 reviews, every system on the same 21 merged feelings. Source: the
-// "Bigger Models" progress report. `spread` is the ± over three training runs.
+// "Bigger Models" progress report. `spread` is the ± over three runs.
 const SCORES: { label: string; v: number; spread?: number; ours?: boolean; ref?: boolean }[] = [
   { label: "Word counting (TF-IDF baseline)", v: 0.279 },
   { label: "Last version: DistilRoBERTa, 82M parameters", v: 0.489 },
   { label: "RoBERTa-base, 125M, average of 3 runs", v: 0.557, spread: 0.027 },
   { label: "RoBERTa-large, 355M, average of 3 runs", v: 0.637, spread: 0.027, ours: true },
-  { label: "GPT 5.5 (general LLM, for comparison)", v: 0.74, ref: true },
+  { label: "GPT 5.5 (general LLM, for comparison), average of 3 runs", v: 0.723, spread: 0.018, ref: true },
 ];
 
 // Practice-set score (mean average precision on 454 checking reviews), one run
@@ -291,7 +291,7 @@ export default function AboutPage() {
           <p className="mt-6 max-w-[80ch] font-mono text-xs leading-relaxed text-fg-faint">
             Macro-F1 over the 11 feelings with at least 3 team-labelled examples,
             111 reviews, every system scored the same way on the same 21 feelings.
-            The RoBERTa rows are the mean of three training runs. The website
+            The RoBERTa and GPT 5.5 rows are the mean of three runs. The website
             averages the three RoBERTa-large runs together; that combination
             scores 0.670 on the same test.
           </p>
@@ -370,7 +370,7 @@ export default function AboutPage() {
             <Card className="p-6">
               <Label className="mb-3">Where we stand</Label>
               <p className="text-sm leading-relaxed text-fg-muted">
-                GPT 5.5 still scores higher, but its lead fell from 0.25 to 0.10.
+                GPT 5.5 still scores higher, but its lead fell from 0.23 to 0.09.
                 Its instructions were refined on these same reviews, so even that
                 may be inflated, and it costs money for every review. Ours is
                 free to run on all of them.

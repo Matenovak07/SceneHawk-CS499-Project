@@ -152,7 +152,7 @@ On the 21 merged feelings, with thresholds re-tuned on val, the existing systems
 | tf-idf baseline (refitted on the merged labels) | 0.279 | 0.203 | 0.238 |
 | first model (28-feeling predictions, merged) | 0.382 | 0.271 | 0.378 |
 | retrained Run A (28-feeling predictions, merged) | 0.489 | 0.417 | 0.459 |
-| GPT 5.5 (28-feeling answers, merged) | 0.740 | 0.726 | - |
+| GPT 5.5 (28-feeling answers, merged), mean of 3 runs | 0.723 ± 0.018 | 0.704 ± 0.019 | - |
 
 These are not comparable with the 28-feeling numbers above them in this file: the
 answer key changed shape (one `dread` review now counts as `tense`, which Run A misses).
@@ -335,12 +335,21 @@ separate them.
 ### Against a general LLM
 
     python scripts/11_llm_answer_key.py --run
+    python scripts/11_llm_answer_key.py --run --run-id 2    # and --run-id 3
     python eval/score.py eval/preds/gpt55_answer_key.jsonl --thresholds eval/thresholds_gpt55.json
     python eval/compare.py distilroberta_e12_headtail_s49900 gpt55
     python eval/by_source.py baseline distilroberta distilroberta_e12_headtail_s49900 gpt55
 
 `gpt-5.5-2026-04-23` took the same 206 reviews once, with default settings and
 the prompt that wrote the training labels, for $3.24. It saw review text only.
+
+It then took the same test twice more (`--run-id 2` and `--run-id 3`, $3.18
+and $2.70), with the same prompt and snapshot, so GPT is reported as a mean of
+three runs like the fine-tuned model's three seeds. No temperature is sent, so
+the runs differ. On the 21 merged feelings they scored 0.740, 0.704 and 0.726
+on the team's 111 (**0.723 ± 0.018**) and 0.726, 0.690 and 0.697 on all 206
+(0.704 ± 0.019). The rest of this section is the first run alone, on the
+original 28 feelings.
 
 On the team's 111 it scored **0.735**. Its lead over the first model was +0.334
 (95% range +0.207 to +0.448); over the retrained model it is **+0.245** (range
@@ -441,7 +450,9 @@ Run `db/migrations/2026-11-06_search.sql` in the Supabase SQL editor once
 first. It adds the description search index, the `match_films()` function
 the website calls, and row level security. Then run
 `db/migrations/2026-11-15_evidence_quote.sql`, which makes the quote under each
-result start at the sentence that shows the feeling.
+result start at the sentence that shows the feeling, and then
+`db/migrations/genre_all.sql`, which makes several genres ("war
+drama") mean films with all of them when there are enough.
 
     python scripts/13_build_descriptions.py    # film_keywords, seconds, no GPU
     # notebooks/fill_feelings_table.ipynb in Colab, which runs:

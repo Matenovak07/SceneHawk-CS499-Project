@@ -10,8 +10,11 @@ The prompt is the one that wrote the training labels, read from
 notebooks/scenehawk_llm_labeling.ipynb rather than copied, so the two cannot
 drift apart.
 
-One run is the result. Changing the prompt after seeing its score would turn the
-answer key into a tuning set. Every reply is saved as it arrives, so a failed
+The prompt never changes after its score is seen: that would turn the answer key
+into a tuning set. The same prompt can be run again, though, so GPT is reported
+as a mean of 3 runs like the fine-tuned model's 3 seeds. No temperature is sent,
+so runs differ. Each run keeps its own files (--run-id 2 writes gpt55_r2...), and
+run 1 keeps the original names. Every reply is saved as it arrives, so a failed
 request is retried without paying again for the rest, and rescoring never needs
 another run. The raw replies quote reviews, so they stay out of git; the labels
 written to eval/preds/ are ids and 0/1 only.
@@ -24,8 +27,10 @@ Needs OPENAI_API_KEY in chatbot/.env.
 Run:  python scripts/11_llm_answer_key.py          # estimate only, spends nothing
       python scripts/11_llm_answer_key.py --test   # one call on a made-up review
       python scripts/11_llm_answer_key.py --run    # the real run
+      python scripts/11_llm_answer_key.py --run --run-id 2   # a repeat run
 Out:  eval/preds/gpt55_answer_key.jsonl, eval/thresholds_gpt55.json,
-      eval/gpt55_run.json, eval/llm_raw/gpt55.jsonl (gitignored)
+      eval/gpt55_run.json, eval/llm_raw/gpt55.jsonl (gitignored);
+      gpt55_r2 / gpt55_r3 in place of gpt55 for runs 2 and 3
 """
 import argparse
 import concurrent.futures as cf
@@ -47,11 +52,20 @@ load_dotenv(ROOT / ".env")
 NOTEBOOK = ROOT / "notebooks" / "scenehawk_llm_labeling.ipynb"
 TRAIN = ROOT / "data" / "training"
 EVAL = ROOT / "eval"
-NAME = "gpt55"
-RAW = EVAL / "llm_raw" / f"{NAME}.jsonl"
-PREDS = EVAL / "preds" / f"{NAME}_answer_key.jsonl"
-THRESHOLDS = EVAL / f"thresholds_{NAME}.json"
-RUN_RECORD = EVAL / f"{NAME}_run.json"
+
+
+def set_run(run_id):
+    """Point the output files at one run. Run 1 keeps the original names."""
+    global RUN_ID, NAME, RAW, PREDS, THRESHOLDS, RUN_RECORD
+    RUN_ID = run_id
+    NAME = "gpt55" if run_id == 1 else f"gpt55_r{run_id}"
+    RAW = EVAL / "llm_raw" / f"{NAME}.jsonl"
+    PREDS = EVAL / "preds" / f"{NAME}_answer_key.jsonl"
+    THRESHOLDS = EVAL / f"thresholds_{NAME}.json"
+    RUN_RECORD = EVAL / f"{NAME}_run.json"
+
+
+set_run(1)
 URL = "https://api.openai.com/v1/chat/completions"
 
 # A dated snapshot, so the result names one fixed model rather than an alias
@@ -233,6 +247,7 @@ def write_results(reviews, feelings, system, spent):
 
     usage = [r["usage"] for r in done.values()]
     RUN_RECORD.write_text(json.dumps({
+        "run_id": RUN_ID,
         "model_requested": MODEL,
         "models_returned": sorted({r.get("model") or "" for r in done.values()}),
         "settings": {"reasoning": "default", "temperature": "not sent",
@@ -261,7 +276,13 @@ def main():
     ap.add_argument("--run", action="store_true", help="the real, paid run")
     ap.add_argument("--test", action="store_true",
                     help="one paid call on a made-up review, to measure size")
+    ap.add_argument("--run-id", type=int, default=1,
+                    help="which run: 1 is the original, 2 and 3 are repeats "
+                         "with the same prompt, each in its own files")
     args = ap.parse_args()
+    if args.run_id < 1:
+        sys.exit("--run-id starts at 1.")
+    set_run(args.run_id)
 
     meta = json.loads((TRAIN / "meta.json").read_text(encoding="utf-8"))
     feelings = meta["feelings"]

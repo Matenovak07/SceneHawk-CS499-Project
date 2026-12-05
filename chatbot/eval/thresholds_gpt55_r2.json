@@ -1,0 +1,23 @@
+{
+  "tense": 0.5,
+  "scared": 0.5,
+  "unsettled": 0.5,
+  "disturbed": 0.5,
+  "sad": 0.5,
+  "moved": 0.5,
+  "bittersweet": 0.5,
+  "heartwarming": 0.5,
+  "uplifted": 0.5,
+  "joyful": 0.5,
+  "thrilled": 0.5,
+  "amused": 0.5,
+  "awed": 0.5,
+  "curious": 0.5,
+  "thoughtful": 0.5,
+  "nostalgic": 0.5,
+  "inspired": 0.5,
+  "confused": 0.5,
+  "uncomfortable": 0.5,
+  "angry": 0.5,
+  "disgusted": 0.5
+}
