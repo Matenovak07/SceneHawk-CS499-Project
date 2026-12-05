@@ -1,0 +1,21 @@
+{
+  "run_id": 3,
+  "model_requested": "gpt-5.5-2026-04-23",
+  "models_returned": [
+    "gpt-5.5-2026-04-23"
+  ],
+  "settings": {
+    "reasoning": "default",
+    "temperature": "not sent",
+    "max_completion_tokens": 4000
+  },
+  "prompt_source": "notebooks/scenehawk_llm_labeling.ipynb",
+  "prompt_sha256": "1414dc0b6c22c78218ff7b5ae5a3f12226a50105ab1e9383feeab2ac620049bd",
+  "reviews": 206,
+  "input_tokens": 382182,
+  "output_tokens": 43395,
+  "cost_usd": 2.7,
+  "invented_words_dropped": {
+    "drained": 1
+  }
+}
