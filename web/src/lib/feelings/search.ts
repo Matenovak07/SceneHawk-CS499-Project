@@ -1,3 +1,4 @@
+import { checkRequest, type RequestCheck } from "./guard";
 import { readPrompt, type ReadPrompt } from "./promptReader";
 
 // The query half of the pipeline: read the prompt, then ask Supabase's
@@ -26,7 +27,11 @@ export interface FeelingMatch {
 
 export interface FeelingSearch {
   read: ReadPrompt;
+  /** Whether the request was searched at all; see guard.ts. */
+  check: RequestCheck;
   films: FeelingMatch[];
+  /** Story words were asked for, but no returned film's description has them. */
+  storyUnmatched: boolean;
 }
 
 interface Row {
@@ -81,6 +86,10 @@ export async function searchByFeeling(
   k = 6,
 ): Promise<FeelingSearch> {
   const read = readPrompt(message);
+  const check = checkRequest(message, read);
+  if (check !== "ok") {
+    return { read, check, films: [], storyUnmatched: false };
+  }
   const rows = await rpc<Row[]>("match_films", {
     p_feelings: read.feelings,
     p_avoid: read.avoid,
@@ -90,9 +99,18 @@ export async function searchByFeeling(
     p_feeling_weight: read.feelingWeight,
     p_k: k,
   });
+  // A film that scores 0 matched no feeling or story word: its place in the
+  // list comes only from popularity. It still counts when the request asked
+  // for genres without a feeling ("a horror movie") and the film has them.
+  // Otherwise it isn't returned as a match.
+  const byGenre = read.feelings.length === 0 && read.genres.length > 0;
+  const matched = rows.filter((r) => r.score > 0 || (byGenre && !r.genre_relaxed));
   return {
     read,
-    films: rows.map((r) => ({
+    check,
+    storyUnmatched:
+      read.storyTerms.length > 0 && matched.length > 0 && matched.every((r) => r.story_score <= 0),
+    films: matched.map((r) => ({
       tmdbId: r.tmdb_id,
       title: r.title,
       year: r.year,
@@ -125,11 +143,23 @@ const list = (xs: string[]) =>
     ? xs.join("")
     : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
 
+export const OFF_TOPIC_REPLY =
+  "SceneHawk only finds films, so it can't answer that. Describe how you want to feel or the story you want, like “a tense heist movie” or “something funny about a road trip”.";
+export const NO_MATCH_REPLY =
+  "No films matched. Try describing the feeling (tense, cozy, sad, funny…) or the story (a heist, a road trip, first contact…) in other words.";
+
+/** Says which story words no returned film's description contains. */
+export const storyUnmatchedNote = (read: ReadPrompt) => {
+  const rest = [read.feelings.length ? "feeling" : "", read.genres.length ? "genre" : ""]
+    .filter(Boolean)
+    .join(" and ");
+  return `No film description mentions “${read.storyTerms.join(" ")}”, so these results match the ${rest || "rest of your request"} only.`;
+};
+
 /** A plain written answer built only from what the search returned. */
-export function writeReply({ read, films }: FeelingSearch): string {
-  if (films.length === 0) {
-    return "No films matched. Try describing the mood (tense, cozy, sad…) or the story in other words.";
-  }
+export function writeReply({ read, check, films, storyUnmatched }: FeelingSearch): string {
+  if (check === "off_topic") return OFF_TOPIC_REPLY;
+  if (films.length === 0) return NO_MATCH_REPLY;
 
   const asked: string[] = [];
   if (read.feelings.length) asked.push(`feel ${list(read.feelings)}`);
@@ -146,6 +176,7 @@ export function writeReply({ read, films }: FeelingSearch): string {
   if (films[0]?.genreRelaxed) {
     lines.push("(Too few films had every genre you asked for, so the genre filter was loosened.)");
   }
+  if (storyUnmatched) lines.push(`(${storyUnmatchedNote(read)})`);
   lines.push("");
 
   for (const f of films.slice(0, 3)) {

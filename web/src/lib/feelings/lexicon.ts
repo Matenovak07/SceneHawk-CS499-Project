@@ -158,6 +158,6 @@ export const STOPWORDS = new Set(
     "tonight night evening weekend please need make makes made ending ends " +
     "end starts start much many little way thing things lead leads based " +
     "set sets lets build builds goes going gets takes comes turns around " +
-    "someone somebody person people"
+    "someone somebody person people should whats tell"
   ).split(/\s+/),
 );
