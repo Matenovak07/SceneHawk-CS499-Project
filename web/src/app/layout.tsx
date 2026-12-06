@@ -71,25 +71,100 @@ export default function RootLayout({
           {children}
         </main>
 
-        <footer className="border-t border-line">
-          <div
-            className={`${containerClass} flex flex-col gap-3 py-8 font-mono text-xs text-fg-faint sm:flex-row sm:items-center sm:justify-between`}
+        <footer className="mt-auto border-t border-line bg-surface/40">
+  <div className={`${containerClass} py-12`}>
+    <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+      {/* Project identity */}
+      <div className="max-w-sm">
+        <Link
+          href="/"
+          className="font-display text-2xl tracking-tight transition-colors hover:text-accent"
+        >
+          SceneHawk<span className="text-accent">.</span>
+        </Link>
+
+        <p className="mt-4 text-sm leading-relaxed text-fg-muted">
+          Find films by how they feel, not just what they are about.
+          A research project exploring a more human approach to film discovery.
+        </p>
+
+        <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.12em] text-fg-faint">
+          Hunter College · CSCI 49900
+        </p>
+      </div>
+
+      {/* Explore */}
+      <div>
+        <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-fg-faint">
+          Explore
+        </h2>
+
+        <nav aria-label="Explore links" className="mt-4 flex flex-col gap-3">
+          <Link href="/search" className="text-sm text-fg-muted transition-colors hover:text-accent">
+            Search films
+          </Link>
+          <Link href="/chat" className="text-sm text-fg-muted transition-colors hover:text-accent">
+            Feelings chat
+          </Link>
+          <Link href="/catalog" className="text-sm text-fg-muted transition-colors hover:text-accent">
+            Film catalog
+          </Link>
+          <Link href="/collections" className="text-sm text-fg-muted transition-colors hover:text-accent">
+            Collections
+          </Link>
+        </nav>
+      </div>
+
+      {/* Project */}
+      <div>
+        <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-fg-faint">
+          Project
+        </h2>
+
+        <nav aria-label="Project links" className="mt-4 flex flex-col gap-3">
+          <Link href="/about" className="text-sm text-fg-muted transition-colors hover:text-accent">
+            About SceneHawk
+          </Link>
+          <a
+            href="https://github.com/sroger123/SceneHawk-CS499-Project"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-fg-muted transition-colors hover:text-accent"
           >
-            <span>SceneHawk prototype · CSCI 49900, Hunter College</span>
-            <span className="flex flex-wrap gap-x-4 gap-y-1">
-              <Link href="/about" className="transition-colors hover:text-fg">
-                About the project
-              </Link>
-              <a
-                href="https://github.com/sroger123/SceneHawk-CS499-Project"
-                className="transition-colors hover:text-fg"
-              >
-                Source on GitHub
-              </a>
-              <span>Research project · not a commercial service</span>
-            </span>
-          </div>
-        </footer>
+            Source code ↗
+          </a>
+        </nav>
+      </div>
+
+      {/* Information */}
+      <div>
+        <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-fg-faint">
+          Information
+        </h2>
+
+        <nav aria-label="Legal and information links" className="mt-4 flex flex-col gap-3">
+          <Link href="/privacy" className="text-sm text-fg-muted transition-colors hover:text-accent">
+            Privacy policy
+          </Link>
+          <Link href="/terms" className="text-sm text-fg-muted transition-colors hover:text-accent">
+            Terms of use
+          </Link>
+        </nav>
+      </div>
+    </div>
+
+    <div className="mt-12 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-xs text-fg-faint">
+        © 2026 SceneHawk. Project materials remain subject to their
+        respective owners and licenses.
+      </p>
+
+      <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-fg-faint">
+        Independent academic research prototype
+      </p>
+    </div>
+  </div>
+</footer>
       </body>
     </html>
   );
