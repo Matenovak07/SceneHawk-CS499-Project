@@ -22,6 +22,13 @@ const STATS = [
   { n: "21", t: "feelings on one fixed list" },
 ];
 
+const HOME_PROMPTS = [
+  "a nostalgic summer camp movie",
+  "a thought-provoking sci-fi",
+  "a tense psychological thriller",
+  "a funny road trip movie",
+];
+
 // The main search, as it works today (/search and /chat).
 const STEPS = [
   {
@@ -156,6 +163,28 @@ export default function Home() {
           </div>
         </header>
       </Container>
+
+            {/* ─── Quick search examples ───────────────────────── */}
+      <section className="border-t border-line">
+        <Container className="py-8">
+          <p className="mb-4 text-center text-xs font-medium uppercase tracking-[0.12em] text-fg-faint">
+            Not sure what to search? Try one of these
+          </p>
+
+          <div className="flex flex-wrap justify-center gap-2">
+            {HOME_PROMPTS.map((prompt) => (
+              <Link
+                key={prompt}
+                href={`/search?q=${encodeURIComponent(prompt)}`}
+                className="rounded-full border border-line bg-surface px-4 py-2 text-sm text-fg-muted transition-all hover:border-accent hover:bg-accent-soft hover:text-fg"
+              >
+                {prompt}
+                <span className="ml-2 text-accent">↗</span>
+              </Link>
+            ))}
+          </div>
+        </Container>
+      </section>
 
       {/* ─── By the numbers ───────────────────────────────── */}
       <section className="border-t border-line" aria-label="SceneHawk by the numbers">
