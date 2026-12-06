@@ -3,8 +3,11 @@ import SearchBox from "@/components/SearchBox";
 import TableMatchCard from "@/components/TableMatchCard";
 import { Card, Container, Em, Label, Notice, PageHeader, Tag, pillClass } from "@/components/ui";
 import {
+  NO_MATCH_REPLY,
+  OFF_TOPIC_REPLY,
   searchByFeeling,
   searchStatus,
+  storyUnmatchedNote,
   supabaseConfig,
   type FeelingSearch,
 } from "@/lib/feelings/search";
@@ -67,11 +70,9 @@ export default async function SearchPage({
   }
 
   const read = result?.read;
-  // A film that scores 0 matched nothing in the request (no feeling or story
-  // word recognised, or story words no description contains): its place in the
-  // list comes only from popularity, so it isn't shown as a match.
-  const understood = !!read && (read.feelings.length > 0 || read.storyTerms.length > 0);
-  const films = understood ? (result?.films ?? []).filter((f) => f.score > 0) : [];
+  const offTopic = result?.check === "off_topic";
+  // searchByFeeling already drops films that matched nothing in the request.
+  const films = result?.films ?? [];
 
   return (
     <Container className="pb-24">
@@ -142,7 +143,7 @@ export default async function SearchPage({
         <div className="mx-auto mt-8 max-w-3xl">
           <div className="rounded-[14px] border border-line bg-surface p-5">
             <Label className="mb-3">Read as</Label>
-            {understood || read.genres.length || read.notGenres.length || read.avoid.length ? (
+            {result?.check === "ok" ? (
               <div className="flex flex-wrap gap-1.5">
                 <Chip label="feelings" values={read.feelings} />
                 <Chip label="avoid" values={[...read.avoid, ...read.notGenres]} />
@@ -150,13 +151,21 @@ export default async function SearchPage({
                 <Chip label="story" values={read.storyTerms} />
               </div>
             ) : (
-              <p className="text-sm text-fg-subtle">Nothing we could match.</p>
+              <p className="text-sm text-fg-subtle">
+                {offTopic ? "Not a film request." : "Nothing we could match."}
+              </p>
             )}
           </div>
 
           {films[0]?.genreRelaxed && (
             <div className="mt-6">
               <Notice>Too few films had every genre you asked for, so the genre filter was loosened.</Notice>
+            </div>
+          )}
+
+          {result?.storyUnmatched && (
+            <div className="mt-6">
+              <Notice>{storyUnmatchedNote(read)}</Notice>
             </div>
           )}
 
@@ -169,8 +178,7 @@ export default async function SearchPage({
             </div>
             {films.length === 0 && (
               <Card className="p-6 text-sm text-fg-subtle">
-                No films matched. Try describing the feeling (tense, cozy, sad, funny…) or
-                the story (a heist, a road trip, first contact…) in other words.
+                {offTopic ? OFF_TOPIC_REPLY : NO_MATCH_REPLY}
               </Card>
             )}
             {films.map((f, idx) => (
