@@ -120,7 +120,7 @@ round.
 | `unmeasurable` | no answer-key examples, so recall is 0/0 and F1 is undefined. |
 | `cannot_learn` | no training examples either. |
 
-### Merged feelings (2026-11-16)
+### Merged feelings (11/16/26)
 
 Seven feelings had almost no training examples: lonely 0, grief-stricken 1, dread 4,
 cozy 4, drained 4, tender 7, hopeful 8. A model can't learn from that, so
@@ -166,7 +166,7 @@ for the wider comparison.
 ## Week 4 - training data, baseline, scoring
 
     python scripts/09_build_training_data.py   # text + 21-wide label vector (merged)
-    python scripts/10_baseline.py              # tf-idf + logistic regression
+    python scripts/10_word_count.py            # tf-idf + logistic regression
 
 Label order comes from `docs/feelings-list.md`, the same parser step 7 uses, so
 column 7 means the same feeling in training, in scoring and in the database.
@@ -249,7 +249,7 @@ Verify after any change to the label files:
 | `distilroberta-base`, retrained (see below) | **0.503** | 0.423 |
 | GPT 5.5 (see below) | **0.735** | 0.724 |
 
-These are scored against the answer key as corrected on 2026-11-08 (two marks
+These are scored against the answer key as corrected on 11/08/26 (two marks
 cleared; see `docs/answer-key-corrections.md`). Before that the baseline, the
 first model and GPT scored 0.222, 0.410 and 0.726 on the 111.
 
@@ -286,7 +286,7 @@ not save them yet. The second scored 0.311 (0.298 against the corrected key) and
 is the first model, `distilroberta-20261031-0648`. It was kept because it is the
 one with weights, not because it scored higher.
 
-### Retrained model (2026-11-08)
+### Retrained model (11/08/26)
 
 `distilroberta-base` again, on the hand-checked training labels (see "Hand-checked
 training labels" below), with two settings changed:
@@ -303,12 +303,12 @@ only, by mean average precision; the answer-key columns played no part in it.
 | run | val mAP | val macro-F1 | team's 111 | all 206 |
 | --- | --- | --- | --- | --- |
 | first model, 6 epochs, first 512 tokens | 0.350 | 0.385 | 0.401 | 0.298 |
-| 6 epochs, checked labels (v2, 2026-11-08) | 0.354 | 0.389 | 0.367* | 0.286* |
+| 6 epochs, checked labels (v2, 11/08/26) | 0.354 | 0.389 | 0.367* | 0.286* |
 | **12 epochs, head_tail, seed 49900 (picked)** | **0.433** | **0.468** | **0.503** | **0.423** |
 | 12 epochs, head_tail, seed 49901 | 0.427 | 0.463 | 0.462 | 0.392 |
 | 16 epochs, head_tail, seed 49901 | 0.430 | 0.443 | 0.543 | 0.465 |
 
-\* against the answer key before the 2026-11-08 correction; v2's predictions
+\* against the answer key before the 11/08/26 correction; v2's predictions
 were not kept, so it cannot be rescored.
 
 The picked run is `distilroberta_e12_headtail_s49900-20261108-2130`; only its
@@ -421,7 +421,7 @@ run record says which one the committed predictions came from.
 
 The team checked 1,000 of DeepSeek's learning-split labels on the
 label-checking page: 877 kept as they were (`agree`) and 123 corrected
-(`fixed`). On 2026-11-08 the checked labels were written over the same reviews
+(`fixed`). On 11/08/26 the checked labels were written over the same reviews
 in `data/learning.csv`, and steps 8 and 9 were rerun. That changed 129 labels on
 113 of the 2,643 training reviews; `data/labels/learning_labels.csv` holds the
 result.
@@ -431,7 +431,7 @@ the model and never grade it; `checking.csv` and `exam.csv` were not touched.
 The page's export (`data/labeling/scenehawk-labels-checked.csv`) carries the
 review text, so it is gitignored. The one-off merge script was not kept.
 
-### Extra hand labels for weak feelings (11/21)
+### Extra hand labels for weak feelings (11/21/26)
 
 `14_sample_weak_feelings.py` picked 150 more reviews likely to show confused,
 thrilled, nostalgic, joyful or moved (30 each, at most one per film, no film from
@@ -474,9 +474,9 @@ head_tail at 512 tokens`.
 
 It works with any saved version of the model. The table holds the 3-seed
 roberta-base average, `roberta_e12_headtail_f21_seedavg3-20261121`, filled
-2026-11-22 for all 2,871 films with reviews (21 rows each, 36,680 reviews).
+11/22/26 for all 2,871 films with reviews (21 rows each, 36,680 reviews).
 Before that it held `distilroberta_e12_headtail_s49900-20261108-2130` (Run A,
-28 rows each, filled 2026-11-15).
+28 rows each, filled 11/15/26).
 
 With several `--model` folders, each model scores every review into its own
 cache (`review_scores_<folder>.jsonl`), and each review's scores are averaged
@@ -485,7 +485,7 @@ across them with equal weights before the per-film step: the same average
 single folder name. If the models' caches cover different reviews it stops
 rather than write films with reviews missing.
 
-As of 2026-11-21 the fill notebook is set to the average of the three
+As of 11/21/26 the fill notebook is set to the average of the three
 roberta-base f21 seeds (49900, 49901, 49902), stored as
 `roberta_e12_headtail_f21_seedavg3-20261121` (21 rows per film). It starts
 with `DRY_RUN = True`; the table changes only when that is set to False. With

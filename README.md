@@ -186,8 +186,8 @@ hand-labelled reviews:
 | --- | --- |
 | Word-based baseline (TF-IDF) | 0.226 |
 | Our model, first version (6 epochs) | 0.401 |
-| Our model, retrained 2026-11-08 (12 epochs, start + end of long reviews) | 0.503 |
-| Our model, `roberta-base`, 2026-11-21 (21 merged feelings, + 150 hand labels, mean of 3 runs) | 0.557 ± 0.027 |
+| Our model, retrained 11/08/26 (12 epochs, start + end of long reviews) | 0.503 |
+| Our model, `roberta-base`, 11/21/26 (21 merged feelings, + 150 hand labels, mean of 3 runs) | 0.557 ± 0.027 |
 | **Our model, `roberta-large`** (355M parameters, mean of 3 runs) | **0.637 ± 0.027** |
 | GPT 5.5 (mean of 3 runs) | 0.723 ± 0.018 |
 
@@ -197,6 +197,11 @@ progression is: word counting 0.279, the previous version 0.489,
 of three runs), against GPT 5.5 at 0.723 ± 0.018. GPT's lead fell from 0.23 to 0.09.
 GPT 5.5 took the test three times with the same prompt, like our three
 training runs: 0.740, 0.704 and 0.726.
+
+The word counting model 0.157 and the first version 0.311. Those two were
+measured on the wider test, all 206 answer-key reviews and 18 feelings, before
+the two answer-key fixes of 11/08/26 (commit `e937456`). The later bars,
+0.503 and 0.637, are on the team's 111 reviews, as in the table above.
 
 The practice-set experiment that picked the bigger model (mean average
 precision on the 454 checking reviews, one run each, same seed):
@@ -213,7 +218,7 @@ test score by up to 0.05. Biggest per-feeling gains from base to large:
 (0.83); weakest: `heartwarming` (0.54).
 
 Every version was picked on the separate checking reviews, not on this test.
-The 11/21 seeds scored 0.526, 0.570 and 0.574 alone (mean 0.557 ± 0.027), so a
+The 11/21/26 seeds scored 0.526, 0.570 and 0.574 alone (mean 0.557 ± 0.027), so a
 different seed moves the score by a few points. Scores up to 0.503 are on the
 original 28 feelings; from 0.557 on, on the 21 merged ones, where GPT 5.5's
 first run scores 0.740 rather than 0.735 (see
@@ -232,12 +237,12 @@ inflated. The method and the wider comparison are in
 | Story matching on descriptions | Built |
 | Review collection and labeling | Done |
 | Feelings model | `roberta-large`, mean of 3 runs: 0.637 on the answer key. The website uses the three runs' scores averaged together, which scores 0.670 on the same test |
-| Feelings table | Filled 2026-12-02 by the 3-run `roberta-large` average (`robertalarge_e12_headtail_f21_seedavg3-20261129`), all 2,871 films (`fill_feelings_table.ipynb`, step 12) |
+| Feelings table | Filled 12/02/26 by the 3-run `roberta-large` average (`robertalarge_e12_headtail_f21_seedavg3-20261129`), all 2,871 films (`fill_feelings_table.ipynb`, step 12) |
 | Genre filter, feeling match, combined scoring | Built (`match_films()` in Supabase) |
 | Results screen with scores and evidence | Built on the chat page |
 | About page | Built (`/about`): numbers, pipeline, model progress, research questions |
 
-### Timeline (Oct 12 – Dec 18)
+### Timeline (10/12/26 – 12/18/26)
 
 | Weeks | Phase | Outcome |
 | --- | --- | --- |
@@ -253,10 +258,10 @@ shared notes, so design choices are grounded in prior work.
 
 | Date | Presentation | Headline |
 | --- | --- | --- |
-| Oct 26 | Labelling the reviews | 111 hand labels, 3,898 LLM labels, guide v2, data split by film |
-| Nov 8 | Improving our model | 1,000 labels checked, 2 answer-key fixes, score 0.401 → 0.503 |
-| Nov 15 | Building our tables | Feelings and description tables for 2,871 films, in Supabase |
-| Nov 22 | Limits and next steps | What holds the model back (rare feelings, long reviews), four papers to build on, goal of ~0.75 |
+| 10/26/26 | Labelling the reviews | 111 hand labels, 3,898 LLM labels, guide v2, data split by film |
+| 11/08/26 | Improving our model | 1,000 labels checked, 2 answer-key fixes, score 0.401 → 0.503 |
+| 11/15/26 | Building our tables | Feelings and description tables for 2,871 films, in Supabase |
+| 11/22/26 | Limits and next steps | What holds the model back (rare feelings, long reviews), four papers to build on, goal of ~0.75 |
 | Latest | Bigger models | 28 → 21 feelings, 150 aimed hand labels, `roberta-large`: 0.489 → 0.637 |
 
 ### Our research questions
