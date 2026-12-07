@@ -18,7 +18,7 @@ and `confused` 6, so unweighted fitting would learn to always say no.
 Writes probabilities, not decisions - eval/score.py owns thresholding, and
 tunes per feeling on val.
 
-Run:  python scripts/10_baseline.py
+Run:  python scripts/10_word_count.py
 Out:  eval/preds/baseline_{val,answer_key}.jsonl
 """
 import json
